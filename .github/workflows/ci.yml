@@ -1,0 +1,28 @@
+name: CI — Site validation
+
+# Validation only. The existing pages.yml remains the sole deployment path and
+# is intentionally left untouched. This workflow runs the same offline audit
+# available locally (scripts/audit.sh): Python-stdlib HTML structure checks,
+# local link/asset/anchor checks, secret-pattern scan, README/LICENSE checks.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit static site (HTML, links, secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run local audit script
+        run: bash scripts/audit.sh
